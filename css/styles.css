@@ -118,6 +118,42 @@ h1,h2,h3,h4,p{margin:0}
 .top nav a[aria-current]:not(.nav-contact)::after{content:"";position:absolute;left:0;right:0;bottom:15px;height:2px;border-radius:2px;background:var(--mint)}
 .top nav .nav-contact{border:1px solid #3a494d;border-radius:8px;padding:8px 16px;gap:8px;color:var(--white)}
 .nav-contact svg{width:16px}.nav-contact:hover{background:#19272a}.menu-trigger{display:none}
+.header-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.language-switch {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid #3a4a50;
+  border-radius: 8px;
+  background: #10181f;
+}
+
+.language-switch button {
+  min-width: 34px;
+  min-height: 32px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font: 600 .78rem var(--mono);
+}
+
+.language-switch button:hover {
+  color: var(--white);
+}
+
+.language-switch button[aria-pressed="true"] {
+  background: #223a33;
+  color: var(--mint);
+}
+
 .hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 74% 52%,#11202640 0%,transparent 52%),var(--bg)}
 .hero-inner{display:grid;grid-template-columns:1fr 1.03fr;align-items:center;position:relative;padding-block:clamp(56px,5.8vw,86px) clamp(56px,5.6vw,82px);gap:40px}
 .intro{z-index:1}

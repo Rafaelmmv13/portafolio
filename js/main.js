@@ -8,7 +8,9 @@ const sections = navLinks.map(link => document.querySelector(link.hash));
 function setMenu(open) {
   nav.classList.toggle('open', open);
   menuButton.setAttribute('aria-expanded', String(open));
-  menuButton.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+  const english = document.documentElement.lang === 'en';
+  const labels = english ? ['Open menu', 'Close menu'] : ['Abrir menú', 'Cerrar menú'];
+  menuButton.setAttribute('aria-label', labels[Number(open)]);
   menuIcon.setAttribute('href', open ? '#i-close' : '#i-menu');
 }
 
@@ -131,3 +133,74 @@ if (typeof imageDialog.showModal === 'function') {
   });
   imageDialog.addEventListener('close', () => imageTrigger?.focus({ preventScroll: true }));
 }
+
+const languageSwitch = document.querySelector('.language-switch');
+const languageButtons = languageSwitch.querySelectorAll('[data-language]');
+const languageStorageKey = 'rafael-portfolio-language';
+const textTranslations = Array.from(document.querySelectorAll('[data-en-text]'), element => {
+  const node = Array.from(element.childNodes).find(child =>
+    child.nodeType === Node.TEXT_NODE && child.nodeValue.trim()
+  );
+  const spanish = node.nodeValue;
+
+  return {
+    node,
+    spanish,
+    english: spanish.replace(spanish.trim(), () => element.dataset.enText),
+  };
+});
+const translatedAttributes = {
+  'data-en-label': 'aria-label',
+  'data-en-alt': 'alt',
+  'data-en-caption': 'data-caption',
+  'data-en-content': 'content',
+};
+const attributeTranslations = Object.entries(translatedAttributes).flatMap(([source, attribute]) =>
+  Array.from(document.querySelectorAll(`[${source}]`), element => ({
+    element,
+    attribute,
+    spanish: element.getAttribute(attribute),
+    english: element.getAttribute(source),
+  }))
+);
+
+function applyLanguage(language) {
+  document.documentElement.lang = language;
+  const translation = language === 'en' ? 'english' : 'spanish';
+
+  for (const item of textTranslations) {
+    item.node.nodeValue = item[translation];
+  }
+  for (const item of attributeTranslations) {
+    item.element.setAttribute(item.attribute, item[translation]);
+  }
+  for (const button of languageButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.language === language));
+  }
+
+  setMenu(nav.classList.contains('open'));
+  requestHighlight();
+}
+
+let initialLanguage = 'es';
+try {
+  if (localStorage.getItem(languageStorageKey) === 'en') {
+    initialLanguage = 'en';
+  }
+} catch {
+  // The site still works when browser storage is unavailable.
+}
+
+applyLanguage(initialLanguage);
+for (const button of languageButtons) {
+  button.addEventListener('click', () => {
+    const language = button.dataset.language;
+    applyLanguage(language);
+    try {
+      localStorage.setItem(languageStorageKey, language);
+    } catch {
+      // The language can still be changed for this visit.
+    }
+  });
+}
+languageSwitch.hidden = false;
